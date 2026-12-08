@@ -447,7 +447,10 @@ def source_metadata(sources, read):
     )
     return tuple(
         ReviewSourceMetadata(
-            item.reference, item.source, tuple(locations[item.reference["result_id"]])
+            item.reference,
+            item.source,
+            item.business_kind,
+            tuple(locations[item.reference["result_id"]]),
         )
         for item in headers
     )

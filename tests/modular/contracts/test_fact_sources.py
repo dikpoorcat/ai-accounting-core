@@ -100,6 +100,7 @@ def test_every_actual_nested_locator_can_independently_own_its_source_identity()
         ("money.movement", ("data", "return_source")),
         ("money.reserve_internal", ("data", "boundary_source")),
         ("operations.service_sale", ("data", "tax_point", "source")),
+        ("operations.receivable_reserve_expense", ("data", "receipt_source")),
         ("people.remuneration", ("data", "tax_basis", "source")),
         ("taxes.tax_point", ("data", "events", 0, "source")),
     ],

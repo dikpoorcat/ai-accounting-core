@@ -7,7 +7,7 @@ from uuid import uuid4
 
 import pytest
 
-from ai_accounting_modular.contracts.public import QuerySelection, loads_json
+from ai_accounting_modular.contracts.public import ContractError, QuerySelection, loads_json
 from ai_accounting_modular.reading import (
     _brief_activity,
     _brief_activity_index,
@@ -29,7 +29,7 @@ from tests.modular.money.test_payroll import inputs as payroll_inputs
 from .test_brief_activity import activity, capture, group, vouchers
 from .test_brief_open import members, publish
 from .test_brief_open import page as open_page
-from .test_business_status import progress
+from .test_business_status import progress, reserve_expense
 from .test_funds import apply, initialize, selection
 from .test_funds import capture as funds_capture
 from .test_funds import page as funds_page
@@ -96,6 +96,84 @@ def test_short_purpose_and_complete_description_are_independent_in_every_read(ca
         "selected",
     )
     assert data["display_profiles"]["business"]["values"]["note"] is None
+
+
+def test_reserve_expense_descriptions_follow_expense_and_keep_original_receivable_prose(case):
+    original, expense = reserve_expense(case)
+    original_id, expense_id = original["business_id"], expense["business_id"]
+    original_note = "公司已代缴社保补差，个人款项等待收回。"
+    purpose = "社保补差备用金费用"
+    detail = "同一笔社保补差款收回后，当日从自有备用金列支。"
+    note(case, original_id, original_note, purpose="代缴个人社保补差")
+    note(case, expense_id, detail, purpose=purpose)
+
+    month = expense["period"]
+    capture(case, month)
+    row = next(item for item in activity(case, month)["items"] if item["kind"] == expense["kind"])
+    assert row["title"] == purpose
+    member = group(case, row["key"], month)["members"]["items"][0]
+    assert member["description"] == detail
+    voucher = next(
+        item for item in vouchers(case, month)["items"] if item["subject_id"] == expense_id
+    )
+    assert voucher["list_summary"] == purpose
+    token = voucher["voucher_version_id"]
+    for scope in (
+        {},
+        {"detail_scope_key": member["detail_scope_key"], "voucher_version_id": token},
+        {"detail_scope_key": "voucher:" + token, "voucher_version_id": token},
+    ):
+        data = progress(case, expense_id, month, **scope)["data"]
+        own = data["display_profiles"]["business"]["values"]
+        assert (own["purpose"], own["note"], own["note_scope"]) == (purpose, detail, "selected")
+        (receivable,) = data["settlements"]["obligations"]
+        assert receivable["description"] == original_note
+
+    original_month = original["period"]
+    capture(case, original_month)
+    original_token = next(
+        item["voucher_version_id"]
+        for item in vouchers(case, original_month)["items"]
+        if item["subject_id"] == original_id
+    )
+    original_detail = progress(
+        case,
+        original_id,
+        original_month,
+        detail_scope_key="voucher:" + original_token,
+        voucher_version_id=original_token,
+        settlement_view="historical",
+    )["data"]
+    assert {item["description"] for item in original_detail["settlements"]["obligations"]} == {
+        original_note,
+        None,
+    }
+    assert all(
+        item["mode"] != "receivable_reserve_expense"
+        for item in original_detail["collections"]["settlement_events"]["items"]
+    )
+
+    cached = progress(case, expense_id, month)
+    revised_purpose, revised_detail = (
+        "社保补差收回并列支",
+        "35.99元当日全额列支，未形成账套内资金。",
+    )
+    note(case, expense_id, revised_detail, purpose=revised_purpose, seq=1)
+    assert case.kernel.reading.run_pending(case.company)
+    with pytest.raises(ContractError) as error:
+        progress(case, expense_id, month, expected_version=cached["snapshot_version"])
+    assert error.value.code == "snapshot_changed"
+    revised = next(item for item in activity(case, month)["items"] if item["key"] == row["key"])
+    assert revised["title"] == revised_purpose
+    assert group(case, row["key"], month)["members"]["items"][0]["description"] == revised_detail
+    assert (
+        next(
+            item["list_summary"]
+            for item in vouchers(case, month)["items"]
+            if item["voucher_version_id"] == token
+        )
+        == revised_purpose
+    )
 
 
 def test_mixed_payment_keeps_different_details_under_one_shared_short_purpose(case):

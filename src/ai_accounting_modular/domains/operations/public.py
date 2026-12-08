@@ -28,6 +28,12 @@ from ._publications import publications
 from ._relations import direct_relations, fact_relations, reference_edge, references, resource_uses
 from ._relationships import deposit, overpayment, pass_through, pass_through_return, reimbursement
 from ._repository import OperationsRepository
+from ._reserve_expenses import (
+    check_reserve_receipt,
+    receipt_natural_key,
+    receivable_reserve_expense,
+    remittance_dependency,
+)
 from ._returns import expense_recovery, sale_return
 from ._roles import check_roles, object_roles
 from ._sales import advance, service_sale
@@ -43,6 +49,7 @@ _CALCULATORS = {
     "operations.service_sale": service_sale,
     "operations.advance": advance,
     "operations.pass_through_return": pass_through_return,
+    "operations.receivable_reserve_expense": receivable_reserve_expense,
     "operations.overpayment": overpayment,
     "operations.other_income": other_income,
     "operations.expense_recovery": expense_recovery,
@@ -80,6 +87,8 @@ def _validate_fact(fact):
             ],
         )
     validate_contract("business-facts.schema.json", "Fact", fact)
+    if fact["kind"] == "operations.receivable_reserve_expense":
+        check_reserve_receipt(fact)
 
 
 class Operations:
@@ -126,12 +135,15 @@ class Operations:
                 check_expense(fact)
             slots = tax_slots(fact, context)
             responsibility.update(fact=deepcopy(fact), complete_result_slots=slots)
-            responsibilities.append(responsibility)
             published.extend(publications(fact, slots))
             dependencies.extend(tax_dependencies(fact, context, slots))
             dependencies.extend(resource_uses(fact))
             if fact["kind"] == "operations.overpayment":
                 dependencies.append(balance_dependency(fact))
+            if fact["kind"] == "operations.receivable_reserve_expense":
+                responsibility["natural_key"] = receipt_natural_key(fact)
+                dependencies.append(remittance_dependency(fact))
+            responsibilities.append(responsibility)
             roles = object_roles(fact)
             check_roles(fact, context, roles)
             dependencies.extend(direct_relations(fact, context))

@@ -48,6 +48,11 @@ def profile(identifier, name, obj=None, *, note=None):
 
 
 def description_subjects(selected, settlements):
+    if (
+        selected.content is not None
+        and selected.content.target["kind"] == "operations.receivable_reserve_expense"
+    ):
+        return (DescriptionSubject(selected.content, business_label(selected.content)),)
     entries = (*selected.range.get("allocations", ()), *selected.range.get("obligations", ()))
     if not entries:
         if (
@@ -175,7 +180,9 @@ def profiles(reader, selected, settlements, events, read, *, descriptions=None):
             represented = any(body.reference == own for body, _ in settlements.meanings.values())
             if not represented:
                 note = descriptions.text(own)
-        if note:
+        if note and content.target["kind"] == "operations.receivable_reserve_expense":
+            note_scope = "selected"
+        elif note:
             external_sources = any(
                 entry["producer"] != content.source
                 for entry in selected.range.get("allocations", ())

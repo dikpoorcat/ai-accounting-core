@@ -659,6 +659,9 @@
             }
           ]
         },
+        "consumer_kind": {
+          "$ref": "business-facts.schema.json#/$defs/FactKind"
+        },
         "movement": {
           "oneOf": [
             {
@@ -676,6 +679,7 @@
       "required": [
         "relationship",
         "use",
+        "consumer_kind",
         "movement",
         "origin"
       ],

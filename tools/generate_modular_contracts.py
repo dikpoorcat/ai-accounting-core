@@ -44,6 +44,7 @@ BUSINESS_GUIDES = (
             "operations.deposit",
             "operations.pass_through",
             "operations.pass_through_return",
+            "operations.receivable_reserve_expense",
             "operations.reimbursement",
             "operations.overpayment",
         ),

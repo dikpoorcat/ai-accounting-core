@@ -141,7 +141,7 @@ def business_matter(
         return {"expense_id": data["expense_id"]}
     if kind == "operations.pass_through_return":
         return {"pass_through_id": data["pass_through_id"]}
-    if kind == "operations.overpayment":
+    if kind in {"operations.overpayment", "operations.receivable_reserve_expense"}:
         return {
             "source_business_id": data["source"]["business_id"],
             "source_slot": data["source"]["slot"],
@@ -180,6 +180,10 @@ _KINDS = {
     "operations.advance_refund": ("advance_refund", "预收预付款退回"),
     "operations.pass_through": ("pass_through", "代收代付款"),
     "operations.pass_through_return": ("pass_through_return", "代收代付款返还"),
+    "operations.receivable_reserve_expense": (
+        "receivable_reserve_expense",
+        "收回应收并列备用金费用",
+    ),
     "operations.tax_release": ("tax_release", "确认本月已到税点税额"),
     "financing.loan_contract": ("loan_contract", "借款合同"),
     "financing.loan_drawdown": ("loan_drawdown", "借款到账"),

@@ -77,6 +77,19 @@ test("voucher progress adds business facts without repeating the voucher", async
       assert.match(advance, /已退回[\s\S]*¥100\.00/); assert.match(advance, /已冲抵[\s\S]*¥5,900\.00/); assert.match(advance, /尚未冲抵/);
       assert.doesNotMatch(advance, /原应付|还需支付/);
     });
+    await t.test("reserve expense shows how the receivable was settled", async () => {
+      const data = scenario([obligation({
+        name: "collection", direction: "receivable", category_key: "other_receivables",
+        source_amount_fen: "3599", paid_fen: "0", other_settled_fen: "3599", remaining_fen: "0", settlement_status: "settled",
+      })]);
+      data.collections.settlement_events = {
+        items: [{ id: "reserve-expense", mode: "receivable_reserve_expense", posting_period: "2026-09", purpose_label: "应收代收款", party: "测试对象", direction: 1, relation_state: "resolved", signed_amount_fen: "3599" }],
+        page: { total_count: 1, filtered_count: 1, returned_count: 1, has_more: false, next_cursor: null },
+      };
+      const details = (await render(data)).split("这笔业务的相关收付")[1];
+      assert.match(details, /收回应收并列备用金费用[\s\S]*¥35\.99/);
+      assert.doesNotMatch(details, /款项抵销|实际收付款/);
+    });
     await t.test("mixed payment meanings use separate headers and retain exact unknown amounts", async () => {
       const html = await render(scenario([
         obligation(),

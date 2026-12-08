@@ -9,6 +9,7 @@ def publications(fact, slots):
         "operations.service_sale",
         "operations.other_income",
         "operations.expense_recovery",
+        "operations.receivable_reserve_expense",
         "operations.sale_return",
         "operations.advance_fulfillment",
     }:

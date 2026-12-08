@@ -18,6 +18,18 @@ from ._collections import IndexItem
 
 COMPONENT = index.COMPONENT
 COLLECTIONS = index.COLLECTIONS
+_PART_SOURCE_KINDS = {
+    "money.movement",
+    "money.transfer",
+    "financing.loan_drawdown",
+    "financing.interest_period",
+    "operations.advance_fulfillment",
+    "operations.advance_refund",
+    "investment.cooperation_funding",
+    "investment.cooperation_distribution",
+    "investment.cooperation_operator_transfer",
+    "investment.cooperation_exit",
+}
 
 
 class _RootContents:
@@ -160,6 +172,17 @@ def _selected_pages(method, scope, read, business_ids):
         yield from pages(method, scope, read, business_ids=batch)
 
 
+def _part_sources(contents):
+    for content in contents:
+        kind, sources = content.target["kind"], content.basis["source_results"]
+        if kind in _PART_SOURCE_KINDS:
+            yield from sources
+        elif kind == "operations.receivable_reserve_expense":
+            # Load only the original receivable needed for the activity.
+            business_id = content.basis["input"]["source"]["business_id"]
+            yield from (ref for ref in sources if ref["business_id"] == business_id)
+
+
 def capture(reader, scope, read, *, business_ids=()):
     """Build only explicitly selected roots through Ledger's public exact reads."""
     directory = list(
@@ -200,23 +223,7 @@ def capture(reader, scope, read, *, business_ids=()):
     views = defaultdict(lambda: _RootContents(cache))
     for body in bodies.values():
         views[body.reference["business_id"]].include(body)
-    cache.sources(
-        body
-        for body in bodies.values()
-        if body.target["kind"]
-        in {
-            "money.movement",
-            "money.transfer",
-            "financing.loan_drawdown",
-            "financing.interest_period",
-            "operations.advance_fulfillment",
-            "operations.advance_refund",
-            "investment.cooperation_funding",
-            "investment.cooperation_distribution",
-            "investment.cooperation_operator_transfer",
-            "investment.cooperation_exit",
-        }
-    )
+    cache.load_sources(_part_sources(bodies.values()))
     prepared = {
         identity: parts(body, views[body.reference["business_id"]])
         for identity, body in bodies.items()

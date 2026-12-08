@@ -317,6 +317,8 @@ Dependency 仍指向真实承担的结果槽。result 依赖指生产结果槽�
 
 代理代收代付采用严格 AgencyProof：只有合作 collection/payment 的正式 Target/Basis 产生，包含业务身份、agency 槽、原交易 source、方向、交易方、经营者、公司金额及期间，可选真实日。应用层按同一读快照或同单计划解析并传入 ledger；不保存第二份可编辑证明表。settlement.method=agency 须 agency_business_id/agency_public_slot，禁止 movement_id；金额合计必须等于有效证明，交易方、方向和原义务容量均须匹配。不产生公司资金发生或现金流。method=money 须真实 movement_id；offset 不伪造资金；转移及超付归类由独立 ObligationReclassification 承接。
 
+应收收回并列备用金费用通过 `operations.receivable_reserve_expense` 生成单边 `offset` 清偿。Basis 采用原应收定义、主依据定位及实际代付结果。每条 `reserve_remittance_payment` 保存原转付义务、消费槽、清偿和资金身份、金额及日期，通过消费槽对应 `source_results` 中的精确结果采用。清偿核查返回精确采用结果所属的 `consumer_kind`，供操作者识别清偿业务，正式资金收付金额仍只计 money 清偿。
+
 同现实事件误分类，仅按业务规则明示的跨 kind 转换办理 replace。expense 与 direct acquisition 都仅 main：旧 owner 的内部 handoff_out 责任 complete_result_slots=[]、不带 fact、不生成计划，只清其私有当前正文，不改主头、当前来源或正式 main；新 owner 的 replace 责任给完整新 Fact 与 main，唯一生成新正式结果。应用层核对一出一入、相同身份/前提和允许转换，完整校验后在一个 UoW 交接，business_id 不变且 seq 只加一次，原凭证号保留。activation 是独立业务，其折旧等按正常依赖同单处理，不因此引入通用跨种类迁移框架。公开资源不兼容则 dependency_conflict；不能任意互换种类，也不能撤去再建绕过冻结引用。handoff_out 不属于 AI Mutation。
 
 每份业务责任必须声明 `natural_key`：确有自然唯一性时填写稳定键，否则为 null。应用统一检查最终责任集合，包含被连带重算的业务；同单互换唯一键合法，未参与的业务不能被挤掉。不得以姓名、数组顺序或资料行位置猜键。

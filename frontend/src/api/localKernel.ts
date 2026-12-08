@@ -23,6 +23,7 @@ export const localBusinessNames: Record<string, string> = {
   "operations.deposit": "可退保证金",
   "operations.reimbursement": "报销确认",
   "operations.overpayment": "超额收付款处理",
+  "operations.receivable_reserve_expense": "收回应收并列备用金费用",
   "people.employment": "用工登记",
   "people.remuneration": "工资奖金及劳务报酬",
   "people.contribution_policy": "社保公积金规则",

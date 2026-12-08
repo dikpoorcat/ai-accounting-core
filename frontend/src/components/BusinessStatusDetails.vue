@@ -421,7 +421,13 @@ function toggle(event: Event) {
   loadOnExpansion();
 }
 function movementLabel(item: NonNullable<BusinessStatusData["collections"]["settlement_events"]>["items"][number]) {
-  const labels: Record<string, string> = { payment: "实际收付款", accepted: "已确认代付款", offset: "款项抵销", advance: "员工垫付款" };
+  const labels: Record<string, string> = {
+    payment: "实际收付款",
+    accepted: "已确认代付款",
+    offset: "款项抵销",
+    advance: "员工垫付款",
+    receivable_reserve_expense: "收回应收并列备用金费用",
+  };
   const label = labels[item.mode] || "款项处理";
   return item.direction < 0 ? `更正原${label}` : label;
 }

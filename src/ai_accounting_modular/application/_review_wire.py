@@ -109,15 +109,19 @@ def metadata(application, items, read):
     origins = {}
     for batch in chunks(references.values()):
         for entry in application.ledger.get_review_sources(batch, read):
-            origins[canonical_json(entry.source)] = entry.reference
+            origins[canonical_json(entry.source)] = entry
             for location in entry.source_locations:
                 locations[canonical_json(location)] = location
     for row in items:
-        source = row.get("source") or row.get("use", {}).get("source")
+        use = row.get("use")
+        source = use["source"] if use is not None else row.get("source")
         if source is not None:
-            row["origin"] = origins[canonical_json(source)]
-        if "use" in row and row["movement"] is not None:
-            row["movement"]["origin"] = origins[canonical_json(row["movement"]["source"])]
+            origin = origins[canonical_json(source)]
+            row["origin"] = origin.reference
+            if use is not None:
+                row["consumer_kind"] = origin.business_kind
+        if use is not None and row["movement"] is not None:
+            row["movement"]["origin"] = origins[canonical_json(row["movement"]["source"])].reference
     names = []
     for batch in chunks(sorted(object_ids)):
         names.extend(

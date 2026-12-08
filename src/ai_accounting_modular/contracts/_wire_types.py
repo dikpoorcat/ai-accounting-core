@@ -992,6 +992,13 @@ class OperationsPassThroughReturn(TypedDict):
     pass_through_id: Id
     amount_fen: PositiveFen
 
+class OperationsReceivableReserveExpense(TypedDict):
+    source: BusinessRef
+    payer_id: Id
+    amount_fen: PositiveFen
+    reserve_channel_name: str
+    receipt_source: NotRequired[SourceLocator]
+
 class DepositDirect(TypedDict):
     type: Literal['direct']
     counterparty_id: Id
@@ -1664,6 +1671,14 @@ class FactOperationsPassThroughReturn(TypedDict):
     evidence_ids: list[Id]
     data: OperationsPassThroughReturn
 
+class FactOperationsReceivableReserveExpense(TypedDict):
+    business_id: Id
+    kind: Literal['operations.receivable_reserve_expense']
+    period: Month
+    effective_on: NotRequired[Date]
+    evidence_ids: list[Id]
+    data: OperationsReceivableReserveExpense
+
 class FactOperationsDeposit(TypedDict):
     business_id: Id
     kind: Literal['operations.deposit']
@@ -1944,7 +1959,7 @@ class FactReportsContinuation(TypedDict):
     evidence_ids: list[Id]
     data: ReportsContinuation
 
-type Fact = FactOperationsServiceSale | FactOperationsExpense | FactOperationsOtherIncome | FactOperationsAdvance | FactOperationsAdvanceFulfillment | FactOperationsSaleReturn | FactOperationsAdvanceRefund | FactOperationsExpenseRecovery | FactOperationsPassThrough | FactOperationsPassThroughReturn | FactOperationsDeposit | FactOperationsReimbursement | FactOperationsOverpayment | FactPeopleEmployment | FactPeopleRemuneration | FactPeopleContributionPolicy | FactPeopleContributionActual | FactAssetsProjectCost | FactAssetsProjectRelease | FactAssetsAcquisition | FactAssetsActivation | FactAssetsDisposal | FactFinancingOwnerFunding | FactFinancingLoanContract | FactFinancingLoanDrawdown | FactFinancingInterestPeriod | FactInvestmentMoneyFundPurchase | FactInvestmentMoneyFundRedemption | FactMoneyMovement | FactMoneyTransfer | FactMoneyBankStatement | FactMoneyReconciliation | FactMoneyReserveInternal | FactMoneyPlatformActivity | FactTaxesVatPolicy | FactTaxesSurtaxPolicy | FactTaxesUsedAssetVatPolicy | FactTaxesIncomeTaxPolicy | FactTaxesPrepaymentBasis | FactTaxesAssessment | FactTaxesTaxCredit | FactTaxesActualDeclaration | FactTaxesTaxPoint | FactOpeningPackage | FactReportsContinuation | CooperationFact | FactPeopleRelationship | FactPeopleRemunerationTax | FactInvestmentTerms | FactInvestmentAcquire | FactInvestmentIncome | FactInvestmentDispose | FactInvestmentCapitalReturn | FactInvestmentReinvest | FactInvestmentUnitChange | FactInvestmentLoss | FactInvestmentDebtInterest | FactInvestmentHoldingChange | FactTaxesFinancialTransferBasis | FactTaxesPartnershipAllocation | FactInvestmentMarketEstimate | FactInvestmentUnitChangeBasis | FactTaxesInvestmentBasis
+type Fact = FactOperationsServiceSale | FactOperationsExpense | FactOperationsOtherIncome | FactOperationsAdvance | FactOperationsAdvanceFulfillment | FactOperationsSaleReturn | FactOperationsAdvanceRefund | FactOperationsExpenseRecovery | FactOperationsPassThrough | FactOperationsPassThroughReturn | FactOperationsReceivableReserveExpense | FactOperationsDeposit | FactOperationsReimbursement | FactOperationsOverpayment | FactPeopleEmployment | FactPeopleRemuneration | FactPeopleContributionPolicy | FactPeopleContributionActual | FactAssetsProjectCost | FactAssetsProjectRelease | FactAssetsAcquisition | FactAssetsActivation | FactAssetsDisposal | FactFinancingOwnerFunding | FactFinancingLoanContract | FactFinancingLoanDrawdown | FactFinancingInterestPeriod | FactInvestmentMoneyFundPurchase | FactInvestmentMoneyFundRedemption | FactMoneyMovement | FactMoneyTransfer | FactMoneyBankStatement | FactMoneyReconciliation | FactMoneyReserveInternal | FactMoneyPlatformActivity | FactTaxesVatPolicy | FactTaxesSurtaxPolicy | FactTaxesUsedAssetVatPolicy | FactTaxesIncomeTaxPolicy | FactTaxesPrepaymentBasis | FactTaxesAssessment | FactTaxesTaxCredit | FactTaxesActualDeclaration | FactTaxesTaxPoint | FactOpeningPackage | FactReportsContinuation | CooperationFact | FactPeopleRelationship | FactPeopleRemunerationTax | FactInvestmentTerms | FactInvestmentAcquire | FactInvestmentIncome | FactInvestmentDispose | FactInvestmentCapitalReturn | FactInvestmentReinvest | FactInvestmentUnitChange | FactInvestmentLoss | FactInvestmentDebtInterest | FactInvestmentHoldingChange | FactTaxesFinancialTransferBasis | FactTaxesPartnershipAllocation | FactInvestmentMarketEstimate | FactInvestmentUnitChangeBasis | FactTaxesInvestmentBasis
 
 class PartialBusinessRef(TypedDict):
     business_id: NotRequired[Id]
@@ -2081,6 +2096,13 @@ class PartialOperationsPassThrough(TypedDict):
 class PartialOperationsPassThroughReturn(TypedDict):
     pass_through_id: NotRequired[Id]
     amount_fen: NotRequired[PositiveFen]
+
+class PartialOperationsReceivableReserveExpense(TypedDict):
+    source: NotRequired[PartialBusinessRef]
+    payer_id: NotRequired[Id]
+    amount_fen: NotRequired[PositiveFen]
+    reserve_channel_name: NotRequired[str]
+    receipt_source: NotRequired[PartialSourceLocator]
 
 class PartialDepositDirect(TypedDict):
     type: NotRequired[Literal['direct']]
@@ -2754,6 +2776,14 @@ class PartialFactOperationsPassThroughReturn(TypedDict):
     evidence_ids: NotRequired[list[Id]]
     data: NotRequired[PartialOperationsPassThroughReturn]
 
+class PartialFactOperationsReceivableReserveExpense(TypedDict):
+    kind: Literal['operations.receivable_reserve_expense']
+    business_id: NotRequired[Id]
+    period: NotRequired[Month]
+    effective_on: NotRequired[Date]
+    evidence_ids: NotRequired[list[Id]]
+    data: NotRequired[PartialOperationsReceivableReserveExpense]
+
 class PartialFactOperationsDeposit(TypedDict):
     kind: Literal['operations.deposit']
     business_id: NotRequired[Id]
@@ -3034,7 +3064,7 @@ class PartialFactReportsContinuation(TypedDict):
     evidence_ids: NotRequired[list[Id]]
     data: NotRequired[PartialReportsContinuation]
 
-type PartialFact = PartialFactOperationsServiceSale | PartialFactOperationsExpense | PartialFactOperationsOtherIncome | PartialFactOperationsAdvance | PartialFactOperationsAdvanceFulfillment | PartialFactOperationsSaleReturn | PartialFactOperationsAdvanceRefund | PartialFactOperationsExpenseRecovery | PartialFactOperationsPassThrough | PartialFactOperationsPassThroughReturn | PartialFactOperationsDeposit | PartialFactOperationsReimbursement | PartialFactOperationsOverpayment | PartialFactPeopleEmployment | PartialFactPeopleRemuneration | PartialFactPeopleContributionPolicy | PartialFactPeopleContributionActual | PartialFactAssetsProjectCost | PartialFactAssetsProjectRelease | PartialFactAssetsAcquisition | PartialFactAssetsActivation | PartialFactAssetsDisposal | PartialFactFinancingOwnerFunding | PartialFactFinancingLoanContract | PartialFactFinancingLoanDrawdown | PartialFactFinancingInterestPeriod | PartialFactInvestmentMoneyFundPurchase | PartialFactInvestmentMoneyFundRedemption | PartialFactMoneyMovement | PartialFactMoneyTransfer | PartialFactMoneyBankStatement | PartialFactMoneyReconciliation | PartialFactMoneyReserveInternal | PartialFactMoneyPlatformActivity | PartialFactTaxesVatPolicy | PartialFactTaxesSurtaxPolicy | PartialFactTaxesUsedAssetVatPolicy | PartialFactTaxesIncomeTaxPolicy | PartialFactTaxesPrepaymentBasis | PartialFactTaxesAssessment | PartialFactTaxesTaxCredit | PartialFactTaxesActualDeclaration | PartialFactTaxesTaxPoint | PartialFactOpeningPackage | PartialFactReportsContinuation | CooperationPartialFact | PartialFactPeopleRelationship | PartialFactPeopleRemunerationTax | PartialFactInvestmentTerms | PartialFactInvestmentAcquire | PartialFactInvestmentIncome | PartialFactInvestmentDispose | PartialFactInvestmentCapitalReturn | PartialFactInvestmentReinvest | PartialFactInvestmentUnitChange | PartialFactInvestmentLoss | PartialFactInvestmentDebtInterest | PartialFactInvestmentHoldingChange | PartialFactTaxesFinancialTransferBasis | PartialFactTaxesPartnershipAllocation | PartialFactInvestmentMarketEstimate | PartialFactInvestmentUnitChangeBasis | PartialFactTaxesInvestmentBasis
+type PartialFact = PartialFactOperationsServiceSale | PartialFactOperationsExpense | PartialFactOperationsOtherIncome | PartialFactOperationsAdvance | PartialFactOperationsAdvanceFulfillment | PartialFactOperationsSaleReturn | PartialFactOperationsAdvanceRefund | PartialFactOperationsExpenseRecovery | PartialFactOperationsPassThrough | PartialFactOperationsPassThroughReturn | PartialFactOperationsReceivableReserveExpense | PartialFactOperationsDeposit | PartialFactOperationsReimbursement | PartialFactOperationsOverpayment | PartialFactPeopleEmployment | PartialFactPeopleRemuneration | PartialFactPeopleContributionPolicy | PartialFactPeopleContributionActual | PartialFactAssetsProjectCost | PartialFactAssetsProjectRelease | PartialFactAssetsAcquisition | PartialFactAssetsActivation | PartialFactAssetsDisposal | PartialFactFinancingOwnerFunding | PartialFactFinancingLoanContract | PartialFactFinancingLoanDrawdown | PartialFactFinancingInterestPeriod | PartialFactInvestmentMoneyFundPurchase | PartialFactInvestmentMoneyFundRedemption | PartialFactMoneyMovement | PartialFactMoneyTransfer | PartialFactMoneyBankStatement | PartialFactMoneyReconciliation | PartialFactMoneyReserveInternal | PartialFactMoneyPlatformActivity | PartialFactTaxesVatPolicy | PartialFactTaxesSurtaxPolicy | PartialFactTaxesUsedAssetVatPolicy | PartialFactTaxesIncomeTaxPolicy | PartialFactTaxesPrepaymentBasis | PartialFactTaxesAssessment | PartialFactTaxesTaxCredit | PartialFactTaxesActualDeclaration | PartialFactTaxesTaxPoint | PartialFactOpeningPackage | PartialFactReportsContinuation | CooperationPartialFact | PartialFactPeopleRelationship | PartialFactPeopleRemunerationTax | PartialFactInvestmentTerms | PartialFactInvestmentAcquire | PartialFactInvestmentIncome | PartialFactInvestmentDispose | PartialFactInvestmentCapitalReturn | PartialFactInvestmentReinvest | PartialFactInvestmentUnitChange | PartialFactInvestmentLoss | PartialFactInvestmentDebtInterest | PartialFactInvestmentHoldingChange | PartialFactTaxesFinancialTransferBasis | PartialFactTaxesPartnershipAllocation | PartialFactInvestmentMarketEstimate | PartialFactInvestmentUnitChangeBasis | PartialFactTaxesInvestmentBasis
 
 type CashflowCategory = Literal['none', 'customer_receipts', 'other_operating_receipts', 'materials_services_payments', 'employee_payments', 'tax_payments', 'other_operating_payments', 'investment_recovery', 'investment_income', 'asset_disposal', 'investment_acquisition', 'asset_acquisition', 'loan_receipts', 'capital_receipts', 'loan_repayment', 'interest_payments', 'profit_distributions']
 
@@ -3187,6 +3217,11 @@ class TargetOperationsPassThroughReturn(TypedDict):
     kind: Literal['operations.pass_through_return']
     result_slot: Slot
     values: TargetOperationsPassThroughReturnValues
+
+class TargetOperationsReceivableReserveExpense(TypedDict):
+    kind: Literal['operations.receivable_reserve_expense']
+    result_slot: Slot
+    values: TargetOperationsReceivableReserveExpenseValues
 
 class TargetOperationsDeposit(TypedDict):
     kind: Literal['operations.deposit']
@@ -3370,11 +3405,11 @@ class TargetReportsContinuation(TypedDict):
 
 class WithdrawnTarget(TypedDict):
     kind: Literal['system.withdrawal']
-    business_kind: Literal['assets.acquisition', 'assets.activation', 'assets.consumption', 'assets.disposal', 'assets.project_cost', 'assets.project_release', 'financing.interest_period', 'financing.loan_contract', 'financing.loan_drawdown', 'financing.owner_funding', 'investment.acquire', 'investment.capital_return', 'investment.cooperation_collection', 'investment.cooperation_contract', 'investment.cooperation_distribution', 'investment.cooperation_exit', 'investment.cooperation_funding', 'investment.cooperation_operator_transfer', 'investment.cooperation_payment', 'investment.cooperation_position', 'investment.debt_interest', 'investment.dispose', 'investment.holding_change', 'investment.income', 'investment.loss', 'investment.market_estimate', 'investment.money_fund_purchase', 'investment.money_fund_redemption', 'investment.position', 'investment.reinvest', 'investment.terms', 'investment.unit_change', 'investment.unit_change_basis', 'money.bank_statement', 'money.movement', 'money.platform_activity', 'money.reconciliation', 'money.reserve_internal', 'money.transfer', 'opening.package', 'operations.advance', 'operations.advance_fulfillment', 'operations.advance_refund', 'operations.deposit', 'operations.expense', 'operations.expense_recovery', 'operations.other_income', 'operations.overpayment', 'operations.pass_through', 'operations.pass_through_return', 'operations.reimbursement', 'operations.sale_return', 'operations.service_sale', 'people.contribution_actual', 'people.contribution_policy', 'people.employment', 'people.remuneration', 'people.remuneration_tax', 'reports.continuation', 'taxes.actual_declaration', 'taxes.assessment', 'taxes.financial_transfer_basis', 'taxes.income_tax_policy', 'taxes.partnership_allocation', 'taxes.prepayment_basis', 'taxes.surtax_policy', 'taxes.tax_credit', 'taxes.tax_point', 'taxes.used_asset_vat_policy', 'taxes.vat_policy']
+    business_kind: Literal['assets.acquisition', 'assets.activation', 'assets.consumption', 'assets.disposal', 'assets.project_cost', 'assets.project_release', 'financing.interest_period', 'financing.loan_contract', 'financing.loan_drawdown', 'financing.owner_funding', 'investment.acquire', 'investment.capital_return', 'investment.cooperation_collection', 'investment.cooperation_contract', 'investment.cooperation_distribution', 'investment.cooperation_exit', 'investment.cooperation_funding', 'investment.cooperation_operator_transfer', 'investment.cooperation_payment', 'investment.cooperation_position', 'investment.debt_interest', 'investment.dispose', 'investment.holding_change', 'investment.income', 'investment.loss', 'investment.market_estimate', 'investment.money_fund_purchase', 'investment.money_fund_redemption', 'investment.position', 'investment.reinvest', 'investment.terms', 'investment.unit_change', 'investment.unit_change_basis', 'money.bank_statement', 'money.movement', 'money.platform_activity', 'money.reconciliation', 'money.reserve_internal', 'money.transfer', 'opening.package', 'operations.advance', 'operations.advance_fulfillment', 'operations.advance_refund', 'operations.deposit', 'operations.expense', 'operations.expense_recovery', 'operations.other_income', 'operations.overpayment', 'operations.pass_through', 'operations.pass_through_return', 'operations.receivable_reserve_expense', 'operations.reimbursement', 'operations.sale_return', 'operations.service_sale', 'people.contribution_actual', 'people.contribution_policy', 'people.employment', 'people.remuneration', 'people.remuneration_tax', 'reports.continuation', 'taxes.actual_declaration', 'taxes.assessment', 'taxes.financial_transfer_basis', 'taxes.income_tax_policy', 'taxes.partnership_allocation', 'taxes.prepayment_basis', 'taxes.surtax_policy', 'taxes.tax_credit', 'taxes.tax_point', 'taxes.used_asset_vat_policy', 'taxes.vat_policy']
     result_slot: Slot
     state: Literal['withdrawn']
 
-type ResultTarget = TargetOperationsServiceSale | TargetOperationsExpense | TargetOperationsExpenseRecovery | TargetOperationsOtherIncome | TargetOperationsAdvance | TargetOperationsAdvanceFulfillment | TargetOperationsSaleReturn | TargetOperationsAdvanceRefund | TargetOperationsPassThrough | TargetOperationsPassThroughReturn | TargetOperationsDeposit | TargetOperationsReimbursement | TargetOperationsOverpayment | TargetPeopleEmployment | TargetPeopleContributionPolicy | TargetTaxesVatPolicy | TargetTaxesSurtaxPolicy | TargetTaxesUsedAssetVatPolicy | TargetTaxesIncomeTaxPolicy | TargetPeopleContributionActual | TargetPeopleRemuneration | TargetAssetsProjectCost | TargetAssetsProjectRelease | TargetAssetsAcquisition | TargetAssetsActivation | TargetAssetsDisposal | TargetAssetsConsumption | TargetFinancingOwnerFunding | TargetFinancingLoanContract | TargetFinancingLoanDrawdown | TargetFinancingInterestPeriod | TargetInvestmentMoneyFundPurchase | TargetInvestmentMoneyFundRedemption | TargetMoneyMovement | TargetMoneyTransfer | TargetMoneyBankStatement | TargetMoneyPlatformActivity | TargetMoneyReserveInternal | TargetMoneyReconciliation | TargetTaxesPrepaymentBasis | TargetTaxesAssessment | TargetTaxesTaxCredit | TargetTaxesActualDeclaration | TargetTaxesTaxPoint | TargetOpeningPackage | TargetReportsContinuation | WithdrawnTarget | CooperationResultTarget | TargetOperationsTaxRelease | TargetTaxesIncomeTaxNetting | TargetPeopleRemunerationTax | TargetInvestmentTerms | TargetInvestmentAcquire | TargetInvestmentIncome | TargetInvestmentDispose | TargetInvestmentCapitalReturn | TargetInvestmentReinvest | TargetInvestmentUnitChange | TargetInvestmentLoss | TargetInvestmentDebtInterest | TargetInvestmentHoldingChange | TargetTaxesFinancialTransferBasis | TargetTaxesPartnershipAllocation | TargetInvestmentAuthorization | TargetInvestmentPosition | TargetInvestmentMarketEstimate | TargetInvestmentUnitChangeBasis | TargetTaxesInvestmentBasis
+type ResultTarget = TargetOperationsServiceSale | TargetOperationsExpense | TargetOperationsExpenseRecovery | TargetOperationsOtherIncome | TargetOperationsAdvance | TargetOperationsAdvanceFulfillment | TargetOperationsSaleReturn | TargetOperationsAdvanceRefund | TargetOperationsPassThrough | TargetOperationsPassThroughReturn | TargetOperationsReceivableReserveExpense | TargetOperationsDeposit | TargetOperationsReimbursement | TargetOperationsOverpayment | TargetPeopleEmployment | TargetPeopleContributionPolicy | TargetTaxesVatPolicy | TargetTaxesSurtaxPolicy | TargetTaxesUsedAssetVatPolicy | TargetTaxesIncomeTaxPolicy | TargetPeopleContributionActual | TargetPeopleRemuneration | TargetAssetsProjectCost | TargetAssetsProjectRelease | TargetAssetsAcquisition | TargetAssetsActivation | TargetAssetsDisposal | TargetAssetsConsumption | TargetFinancingOwnerFunding | TargetFinancingLoanContract | TargetFinancingLoanDrawdown | TargetFinancingInterestPeriod | TargetInvestmentMoneyFundPurchase | TargetInvestmentMoneyFundRedemption | TargetMoneyMovement | TargetMoneyTransfer | TargetMoneyBankStatement | TargetMoneyPlatformActivity | TargetMoneyReserveInternal | TargetMoneyReconciliation | TargetTaxesPrepaymentBasis | TargetTaxesAssessment | TargetTaxesTaxCredit | TargetTaxesActualDeclaration | TargetTaxesTaxPoint | TargetOpeningPackage | TargetReportsContinuation | WithdrawnTarget | CooperationResultTarget | TargetOperationsTaxRelease | TargetTaxesIncomeTaxNetting | TargetPeopleRemunerationTax | TargetInvestmentTerms | TargetInvestmentAcquire | TargetInvestmentIncome | TargetInvestmentDispose | TargetInvestmentCapitalReturn | TargetInvestmentReinvest | TargetInvestmentUnitChange | TargetInvestmentLoss | TargetInvestmentDebtInterest | TargetInvestmentHoldingChange | TargetTaxesFinancialTransferBasis | TargetTaxesPartnershipAllocation | TargetInvestmentAuthorization | TargetInvestmentPosition | TargetInvestmentMarketEstimate | TargetInvestmentUnitChangeBasis | TargetTaxesInvestmentBasis
 
 class AdoptedObligationQuantity(TypedDict):
     type: Literal['obligation']
@@ -3383,6 +3418,15 @@ class AdoptedObligationQuantity(TypedDict):
     direction: Literal['receivable', 'payable']
     amount_fen: NonNegativeFen
     party_id: NotRequired[Id]
+
+class AdoptedReserveRemittanceQuantity(TypedDict):
+    type: Literal['reserve_remittance_payment']
+    source: BusinessRef
+    consumer: BusinessRef
+    settlement_id: Id
+    movement_id: Id
+    actual_on: Date
+    amount_fen: PositiveFen
 
 class AdoptedExpenseQuantity(TypedDict):
     type: Literal['expense']
@@ -3473,7 +3517,7 @@ class AdoptedBalanceQuantity(TypedDict):
     balance_fen: Fen
     as_of_period: Month
 
-type AdoptedQuantity = AdoptedObligationQuantity | AdoptedExpenseQuantity | AdoptedCostQuantity | AdoptedFundQuantity | AdoptedPayrollQuantity | AdoptedAssetQuantity | AdoptedLoanQuantity | AdoptedLoanTermsQuantity | AdoptedTaxSaleQuantity | AdoptedProfitQuantity | AdoptedBalanceQuantity | AdoptedEmploymentQuantity | AdoptedContributionActualQuantity | AdoptedCumulativeRangeQuantity | AdoptedTaxPointQuantity | AdoptedTaxReturnQuantity | AdoptedIncomeTaxCumulativeQuantity | AdoptedOpeningBalanceQuantity | CooperationTradeQuantity | AdoptedRemunerationQuantity | InvestmentLot | InvestmentLotUse | AdoptedFinancialTransferEventQuantity | AdoptedInvestmentSettlementAuthorization | CooperationOpeningSnapshot | AdoptedInvestmentIncomeReliefQuantity | AdoptedInvestmentIncomeVatQuantity | AdoptedFinancialTransferTaxPositionQuantity | AdoptedFinancialTransferTaxAssessmentQuantity | AdoptedPartnershipTaxInclusionQuantity | AdoptedOpeningInvestmentReceivableQuantity | CooperationAdoptedCooperationCashSource | CooperationAdoptedCooperationQuantity | AdoptedInvestmentIncomeAdjustment | AdoptedInvestmentUnitNormalization | AdoptedGovernmentBondInterestRealization | AdoptedInvestmentReliefVatAllocation | OrdinaryVatAccountingQuantity
+type AdoptedQuantity = AdoptedObligationQuantity | AdoptedReserveRemittanceQuantity | AdoptedExpenseQuantity | AdoptedCostQuantity | AdoptedFundQuantity | AdoptedPayrollQuantity | AdoptedAssetQuantity | AdoptedLoanQuantity | AdoptedLoanTermsQuantity | AdoptedTaxSaleQuantity | AdoptedProfitQuantity | AdoptedBalanceQuantity | AdoptedEmploymentQuantity | AdoptedContributionActualQuantity | AdoptedCumulativeRangeQuantity | AdoptedTaxPointQuantity | AdoptedTaxReturnQuantity | AdoptedIncomeTaxCumulativeQuantity | AdoptedOpeningBalanceQuantity | CooperationTradeQuantity | AdoptedRemunerationQuantity | InvestmentLot | InvestmentLotUse | AdoptedFinancialTransferEventQuantity | AdoptedInvestmentSettlementAuthorization | CooperationOpeningSnapshot | AdoptedInvestmentIncomeReliefQuantity | AdoptedInvestmentIncomeVatQuantity | AdoptedFinancialTransferTaxPositionQuantity | AdoptedFinancialTransferTaxAssessmentQuantity | AdoptedPartnershipTaxInclusionQuantity | AdoptedOpeningInvestmentReceivableQuantity | CooperationAdoptedCooperationCashSource | CooperationAdoptedCooperationQuantity | AdoptedInvestmentIncomeAdjustment | AdoptedInvestmentUnitNormalization | AdoptedGovernmentBondInterestRealization | AdoptedInvestmentReliefVatAllocation | OrdinaryVatAccountingQuantity
 
 class AdoptedPeopleContributionPolicy(TypedDict):
     policy_business_id: Id
@@ -3626,6 +3670,12 @@ class AccountingOperationsPassThrough(TypedDict):
 class AccountingOperationsPassThroughReturn(TypedDict):
     pass_through_id: Id
     amount_fen: PositiveFen
+
+class AccountingOperationsReceivableReserveExpense(TypedDict):
+    source: BusinessRef
+    payer_id: Id
+    amount_fen: PositiveFen
+    reserve_channel_name: str
 
 class AccountingDepositDirect(TypedDict):
     type: Literal['direct']
@@ -4305,6 +4355,17 @@ class BasisOperationsPassThroughReturn(TypedDict):
     policies: list[AdoptedPolicy]
     source_locations: list[SourceLocator]
 
+class BasisOperationsReceivableReserveExpense(TypedDict):
+    kind: Literal['operations.receivable_reserve_expense']
+    result_slot: Slot
+    period: Month
+    effective_on: Date
+    input: AccountingOperationsReceivableReserveExpense
+    source_results: list[ResultSourceRef]
+    adopted_quantities: list[AdoptedQuantity]
+    policies: list[AdoptedPolicy]
+    source_locations: list[SourceLocator]
+
 class BasisOperationsDeposit(TypedDict):
     kind: Literal['operations.deposit']
     result_slot: Slot
@@ -4706,7 +4767,7 @@ class WithdrawnBasis(TypedDict):
     explanation: str
     source_locations: list[SourceLocator]
 
-type AdoptedBasis = BasisOperationsServiceSale | BasisOperationsExpense | BasisOperationsOtherIncome | BasisOperationsAdvance | BasisOperationsAdvanceFulfillment | BasisOperationsSaleReturn | BasisOperationsAdvanceRefund | BasisOperationsExpenseRecovery | BasisOperationsPassThrough | BasisOperationsPassThroughReturn | BasisOperationsDeposit | BasisOperationsReimbursement | BasisOperationsOverpayment | BasisPeopleEmployment | BasisPeopleRemuneration | BasisPeopleContributionPolicy | BasisPeopleContributionActual | BasisAssetsProjectCost | BasisAssetsProjectRelease | BasisAssetsAcquisition | BasisAssetsActivation | BasisAssetsDisposal | BasisFinancingOwnerFunding | BasisFinancingLoanContract | BasisFinancingLoanDrawdown | BasisFinancingInterestPeriod | BasisInvestmentMoneyFundPurchase | BasisInvestmentMoneyFundRedemption | BasisMoneyMovement | BasisMoneyTransfer | BasisMoneyBankStatement | BasisMoneyReconciliation | BasisMoneyReserveInternal | BasisMoneyPlatformActivity | BasisTaxesVatPolicy | BasisTaxesSurtaxPolicy | BasisTaxesUsedAssetVatPolicy | BasisTaxesIncomeTaxPolicy | BasisTaxesPrepaymentBasis | BasisTaxesAssessment | BasisTaxesTaxCredit | BasisTaxesActualDeclaration | BasisTaxesTaxPoint | BasisOpeningPackage | BasisReportsContinuation | BasisAssetsConsumption | WithdrawnBasis | CooperationAdoptedBasis | BasisOperationsTaxRelease | BasisTaxesIncomeTaxNetting | BasisPeopleRemunerationTax | BasisInvestmentTerms | BasisInvestmentAcquire | BasisInvestmentIncome | BasisInvestmentDispose | BasisInvestmentCapitalReturn | BasisInvestmentReinvest | BasisInvestmentUnitChange | BasisInvestmentLoss | BasisInvestmentDebtInterest | BasisInvestmentHoldingChange | BasisTaxesFinancialTransferBasis | BasisTaxesPartnershipAllocation | BasisInvestmentPosition | BasisInvestmentMarketEstimate | BasisInvestmentUnitChangeBasis | BasisTaxesInvestmentBasis
+type AdoptedBasis = BasisOperationsServiceSale | BasisOperationsExpense | BasisOperationsOtherIncome | BasisOperationsAdvance | BasisOperationsAdvanceFulfillment | BasisOperationsSaleReturn | BasisOperationsAdvanceRefund | BasisOperationsExpenseRecovery | BasisOperationsPassThrough | BasisOperationsPassThroughReturn | BasisOperationsReceivableReserveExpense | BasisOperationsDeposit | BasisOperationsReimbursement | BasisOperationsOverpayment | BasisPeopleEmployment | BasisPeopleRemuneration | BasisPeopleContributionPolicy | BasisPeopleContributionActual | BasisAssetsProjectCost | BasisAssetsProjectRelease | BasisAssetsAcquisition | BasisAssetsActivation | BasisAssetsDisposal | BasisFinancingOwnerFunding | BasisFinancingLoanContract | BasisFinancingLoanDrawdown | BasisFinancingInterestPeriod | BasisInvestmentMoneyFundPurchase | BasisInvestmentMoneyFundRedemption | BasisMoneyMovement | BasisMoneyTransfer | BasisMoneyBankStatement | BasisMoneyReconciliation | BasisMoneyReserveInternal | BasisMoneyPlatformActivity | BasisTaxesVatPolicy | BasisTaxesSurtaxPolicy | BasisTaxesUsedAssetVatPolicy | BasisTaxesIncomeTaxPolicy | BasisTaxesPrepaymentBasis | BasisTaxesAssessment | BasisTaxesTaxCredit | BasisTaxesActualDeclaration | BasisTaxesTaxPoint | BasisOpeningPackage | BasisReportsContinuation | BasisAssetsConsumption | WithdrawnBasis | CooperationAdoptedBasis | BasisOperationsTaxRelease | BasisTaxesIncomeTaxNetting | BasisPeopleRemunerationTax | BasisInvestmentTerms | BasisInvestmentAcquire | BasisInvestmentIncome | BasisInvestmentDispose | BasisInvestmentCapitalReturn | BasisInvestmentReinvest | BasisInvestmentUnitChange | BasisInvestmentLoss | BasisInvestmentDebtInterest | BasisInvestmentHoldingChange | BasisTaxesFinancialTransferBasis | BasisTaxesPartnershipAllocation | BasisInvestmentPosition | BasisInvestmentMarketEstimate | BasisInvestmentUnitChangeBasis | BasisTaxesInvestmentBasis
 
 class CalculationRuleRef(TypedDict):
     key: str
@@ -5218,7 +5279,7 @@ class CooperationAdoptedCooperationCashSource(TypedDict):
 
 type CooperationShare = Rate
 
-type FactKind = Literal['assets.acquisition', 'assets.activation', 'assets.disposal', 'assets.project_cost', 'assets.project_release', 'financing.interest_period', 'financing.loan_contract', 'financing.loan_drawdown', 'financing.owner_funding', 'investment.acquire', 'investment.capital_return', 'investment.cooperation_collection', 'investment.cooperation_contract', 'investment.cooperation_distribution', 'investment.cooperation_exit', 'investment.cooperation_funding', 'investment.cooperation_operator_transfer', 'investment.cooperation_payment', 'investment.debt_interest', 'investment.dispose', 'investment.holding_change', 'investment.income', 'investment.loss', 'investment.market_estimate', 'investment.money_fund_purchase', 'investment.money_fund_redemption', 'investment.position', 'investment.reinvest', 'investment.terms', 'investment.unit_change', 'investment.unit_change_basis', 'money.bank_statement', 'money.movement', 'money.platform_activity', 'money.reconciliation', 'money.reserve_internal', 'money.transfer', 'opening.package', 'operations.advance', 'operations.advance_fulfillment', 'operations.advance_refund', 'operations.deposit', 'operations.expense', 'operations.expense_recovery', 'operations.other_income', 'operations.overpayment', 'operations.pass_through', 'operations.pass_through_return', 'operations.reimbursement', 'operations.sale_return', 'operations.service_sale', 'people.contribution_actual', 'people.contribution_policy', 'people.employment', 'people.relationship', 'people.remuneration', 'people.remuneration_tax', 'reports.continuation', 'taxes.actual_declaration', 'taxes.assessment', 'taxes.financial_transfer_basis', 'taxes.income_tax_policy', 'taxes.investment_basis', 'taxes.partnership_allocation', 'taxes.prepayment_basis', 'taxes.surtax_policy', 'taxes.tax_credit', 'taxes.tax_point', 'taxes.used_asset_vat_policy', 'taxes.vat_policy']
+type FactKind = Literal['assets.acquisition', 'assets.activation', 'assets.disposal', 'assets.project_cost', 'assets.project_release', 'financing.interest_period', 'financing.loan_contract', 'financing.loan_drawdown', 'financing.owner_funding', 'investment.acquire', 'investment.capital_return', 'investment.cooperation_collection', 'investment.cooperation_contract', 'investment.cooperation_distribution', 'investment.cooperation_exit', 'investment.cooperation_funding', 'investment.cooperation_operator_transfer', 'investment.cooperation_payment', 'investment.debt_interest', 'investment.dispose', 'investment.holding_change', 'investment.income', 'investment.loss', 'investment.market_estimate', 'investment.money_fund_purchase', 'investment.money_fund_redemption', 'investment.position', 'investment.reinvest', 'investment.terms', 'investment.unit_change', 'investment.unit_change_basis', 'money.bank_statement', 'money.movement', 'money.platform_activity', 'money.reconciliation', 'money.reserve_internal', 'money.transfer', 'opening.package', 'operations.advance', 'operations.advance_fulfillment', 'operations.advance_refund', 'operations.deposit', 'operations.expense', 'operations.expense_recovery', 'operations.other_income', 'operations.overpayment', 'operations.pass_through', 'operations.pass_through_return', 'operations.receivable_reserve_expense', 'operations.reimbursement', 'operations.sale_return', 'operations.service_sale', 'people.contribution_actual', 'people.contribution_policy', 'people.employment', 'people.relationship', 'people.remuneration', 'people.remuneration_tax', 'reports.continuation', 'taxes.actual_declaration', 'taxes.assessment', 'taxes.financial_transfer_basis', 'taxes.income_tax_policy', 'taxes.investment_basis', 'taxes.partnership_allocation', 'taxes.prepayment_basis', 'taxes.surtax_policy', 'taxes.tax_credit', 'taxes.tax_point', 'taxes.used_asset_vat_policy', 'taxes.vat_policy']
 
 class AdoptedEmploymentQuantity(TypedDict):
     type: Literal['employment']
@@ -7328,6 +7389,7 @@ class ReviewFund(TypedDict):
 class ReviewSettlementItem(TypedDict):
     relationship: Literal['direct', 'candidate']
     use: ReviewSettlementItemUseVariant1 | ReviewSettlementItemUseVariant2
+    consumer_kind: FactKind
     movement: ReviewFund | None
     origin: ResultRef
 
@@ -10684,6 +10746,10 @@ class TargetOperationsPassThroughReturnValues(TypedDict):
     amount_fen: PositiveFen
     treatment: Literal['pass_through_return']
 
+class TargetOperationsReceivableReserveExpenseValues(TypedDict):
+    amount_fen: PositiveFen
+    treatment: Literal['receivable_reserve_expense']
+
 class TargetOperationsDepositValues(TypedDict):
     amount_fen: PositiveFen
     treatment: Literal['direct', 'reimbursed']
@@ -12495,6 +12561,7 @@ __all__ = [
     'OperationsExpenseRecovery',
     'OperationsPassThrough',
     'OperationsPassThroughReturn',
+    'OperationsReceivableReserveExpense',
     'DepositDirect',
     'DepositReimbursed',
     'OperationsDeposit',
@@ -12592,6 +12659,7 @@ __all__ = [
     'FactOperationsExpenseRecovery',
     'FactOperationsPassThrough',
     'FactOperationsPassThroughReturn',
+    'FactOperationsReceivableReserveExpense',
     'FactOperationsDeposit',
     'FactOperationsReimbursement',
     'FactOperationsOverpayment',
@@ -12654,6 +12722,7 @@ __all__ = [
     'PartialOperationsExpenseRecovery',
     'PartialOperationsPassThrough',
     'PartialOperationsPassThroughReturn',
+    'PartialOperationsReceivableReserveExpense',
     'PartialDepositDirect',
     'PartialDepositReimbursed',
     'PartialOperationsDeposit',
@@ -12751,6 +12820,7 @@ __all__ = [
     'PartialFactOperationsExpenseRecovery',
     'PartialFactOperationsPassThrough',
     'PartialFactOperationsPassThroughReturn',
+    'PartialFactOperationsReceivableReserveExpense',
     'PartialFactOperationsDeposit',
     'PartialFactOperationsReimbursement',
     'PartialFactOperationsOverpayment',
@@ -12807,6 +12877,7 @@ __all__ = [
     'TargetOperationsAdvanceRefund',
     'TargetOperationsPassThrough',
     'TargetOperationsPassThroughReturn',
+    'TargetOperationsReceivableReserveExpense',
     'TargetOperationsDeposit',
     'TargetOperationsReimbursement',
     'TargetOperationsOverpayment',
@@ -12846,6 +12917,7 @@ __all__ = [
     'WithdrawnTarget',
     'ResultTarget',
     'AdoptedObligationQuantity',
+    'AdoptedReserveRemittanceQuantity',
     'AdoptedExpenseQuantity',
     'AdoptedCostQuantity',
     'AdoptedFundMovement',
@@ -12887,6 +12959,7 @@ __all__ = [
     'AccountingOperationsExpenseRecovery',
     'AccountingOperationsPassThrough',
     'AccountingOperationsPassThroughReturn',
+    'AccountingOperationsReceivableReserveExpense',
     'AccountingDepositDirect',
     'AccountingDepositReimbursed',
     'AccountingOperationsDeposit',
@@ -12984,6 +13057,7 @@ __all__ = [
     'BasisOperationsExpenseRecovery',
     'BasisOperationsPassThrough',
     'BasisOperationsPassThroughReturn',
+    'BasisOperationsReceivableReserveExpense',
     'BasisOperationsDeposit',
     'BasisOperationsReimbursement',
     'BasisOperationsOverpayment',

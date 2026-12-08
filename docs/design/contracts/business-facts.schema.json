@@ -629,6 +629,37 @@
         "amount_fen"
       ]
     },
+    "OperationsReceivableReserveExpense": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "$ref": "core.schema.json#/$defs/BusinessRef"
+        },
+        "payer_id": {
+          "$ref": "core.schema.json#/$defs/Id"
+        },
+        "amount_fen": {
+          "$ref": "core.schema.json#/$defs/PositiveFen"
+        },
+        "reserve_channel_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "\\S"
+        },
+        "receipt_source": {
+          "$ref": "core.schema.json#/$defs/SourceLocator",
+          "description": "核算须采用能定位本次实际归还及实际列支的来源。缺少时返回待补充事实。"
+        }
+      },
+      "required": [
+        "source",
+        "payer_id",
+        "amount_fen",
+        "reserve_channel_name"
+      ]
+    },
     "DepositDirect": {
       "type": "object",
       "additionalProperties": false,
@@ -4185,6 +4216,44 @@
         "data"
       ]
     },
+    "FactOperationsReceivableReserveExpense": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "business_id": {
+          "$ref": "core.schema.json#/$defs/Id"
+        },
+        "kind": {
+          "const": "operations.receivable_reserve_expense"
+        },
+        "period": {
+          "$ref": "core.schema.json#/$defs/Month"
+        },
+        "effective_on": {
+          "$ref": "core.schema.json#/$defs/Date",
+          "description": "同日收回并列支的实际发生日。缺少时返回待补充事实。"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "core.schema.json#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "data": {
+          "$ref": "#/$defs/OperationsReceivableReserveExpense"
+        }
+      },
+      "required": [
+        "business_id",
+        "kind",
+        "period",
+        "evidence_ids",
+        "data"
+      ]
+    },
     "FactOperationsDeposit": {
       "type": "object",
       "additionalProperties": false,
@@ -5569,6 +5638,9 @@
           "$ref": "#/$defs/FactOperationsPassThroughReturn"
         },
         {
+          "$ref": "#/$defs/FactOperationsReceivableReserveExpense"
+        },
+        {
           "$ref": "#/$defs/FactOperationsDeposit"
         },
         {
@@ -6242,6 +6314,30 @@
         },
         "amount_fen": {
           "$ref": "core.schema.json#/$defs/PositiveFen"
+        }
+      }
+    },
+    "PartialOperationsReceivableReserveExpense": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/PartialBusinessRef"
+        },
+        "payer_id": {
+          "$ref": "core.schema.json#/$defs/Id"
+        },
+        "amount_fen": {
+          "$ref": "core.schema.json#/$defs/PositiveFen"
+        },
+        "reserve_channel_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "\\S"
+        },
+        "receipt_source": {
+          "$ref": "#/$defs/PartialSourceLocator"
         }
       }
     },
@@ -8980,6 +9076,39 @@
         "kind"
       ]
     },
+    "PartialFactOperationsReceivableReserveExpense": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "operations.receivable_reserve_expense"
+        },
+        "business_id": {
+          "$ref": "core.schema.json#/$defs/Id"
+        },
+        "period": {
+          "$ref": "core.schema.json#/$defs/Month"
+        },
+        "effective_on": {
+          "$ref": "core.schema.json#/$defs/Date"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "core.schema.json#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "data": {
+          "$ref": "#/$defs/PartialOperationsReceivableReserveExpense"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
     "PartialFactOperationsDeposit": {
       "type": "object",
       "additionalProperties": false,
@@ -10168,6 +10297,9 @@
           "$ref": "#/$defs/PartialFactOperationsPassThroughReturn"
         },
         {
+          "$ref": "#/$defs/PartialFactOperationsReceivableReserveExpense"
+        },
+        {
           "$ref": "#/$defs/PartialFactOperationsDeposit"
         },
         {
@@ -11225,6 +11357,39 @@
               "enum": [
                 "pass_through_return"
               ]
+            }
+          },
+          "required": [
+            "amount_fen",
+            "treatment"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "result_slot",
+        "values"
+      ]
+    },
+    "TargetOperationsReceivableReserveExpense": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "operations.receivable_reserve_expense"
+        },
+        "result_slot": {
+          "$ref": "core.schema.json#/$defs/Slot"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "amount_fen": {
+              "$ref": "core.schema.json#/$defs/PositiveFen"
+            },
+            "treatment": {
+              "const": "receivable_reserve_expense"
             }
           },
           "required": [
@@ -12939,6 +13104,7 @@
             "operations.overpayment",
             "operations.pass_through",
             "operations.pass_through_return",
+            "operations.receivable_reserve_expense",
             "operations.reimbursement",
             "operations.sale_return",
             "operations.service_sale",
@@ -13006,6 +13172,9 @@
         },
         {
           "$ref": "#/$defs/TargetOperationsPassThroughReturn"
+        },
+        {
+          "$ref": "#/$defs/TargetOperationsReceivableReserveExpense"
         },
         {
           "$ref": "#/$defs/TargetOperationsDeposit"
@@ -13215,6 +13384,42 @@
         "source",
         "account_code",
         "direction",
+        "amount_fen"
+      ]
+    },
+    "AdoptedReserveRemittanceQuantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "reserve_remittance_payment"
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/BusinessRef"
+        },
+        "consumer": {
+          "$ref": "core.schema.json#/$defs/BusinessRef"
+        },
+        "settlement_id": {
+          "$ref": "core.schema.json#/$defs/Id"
+        },
+        "movement_id": {
+          "$ref": "core.schema.json#/$defs/Id"
+        },
+        "actual_on": {
+          "$ref": "core.schema.json#/$defs/Date"
+        },
+        "amount_fen": {
+          "$ref": "core.schema.json#/$defs/PositiveFen"
+        }
+      },
+      "required": [
+        "type",
+        "source",
+        "consumer",
+        "settlement_id",
+        "movement_id",
+        "actual_on",
         "amount_fen"
       ]
     },
@@ -13650,6 +13855,9 @@
       "oneOf": [
         {
           "$ref": "#/$defs/AdoptedObligationQuantity"
+        },
+        {
+          "$ref": "#/$defs/AdoptedReserveRemittanceQuantity"
         },
         {
           "$ref": "#/$defs/AdoptedExpenseQuantity"
@@ -14497,6 +14705,33 @@
       "required": [
         "pass_through_id",
         "amount_fen"
+      ]
+    },
+    "AccountingOperationsReceivableReserveExpense": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "$ref": "core.schema.json#/$defs/BusinessRef"
+        },
+        "payer_id": {
+          "$ref": "core.schema.json#/$defs/Id"
+        },
+        "amount_fen": {
+          "$ref": "core.schema.json#/$defs/PositiveFen"
+        },
+        "reserve_channel_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "source",
+        "payer_id",
+        "amount_fen",
+        "reserve_channel_name"
       ]
     },
     "AccountingDepositDirect": {
@@ -18123,6 +18358,66 @@
         "source_locations"
       ]
     },
+    "BasisOperationsReceivableReserveExpense": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "operations.receivable_reserve_expense"
+        },
+        "result_slot": {
+          "$ref": "core.schema.json#/$defs/Slot"
+        },
+        "period": {
+          "$ref": "core.schema.json#/$defs/Month"
+        },
+        "effective_on": {
+          "$ref": "core.schema.json#/$defs/Date"
+        },
+        "input": {
+          "$ref": "#/$defs/AccountingOperationsReceivableReserveExpense"
+        },
+        "source_results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ResultSourceRef"
+          },
+          "minItems": 0
+        },
+        "adopted_quantities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AdoptedQuantity"
+          },
+          "minItems": 0
+        },
+        "policies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AdoptedPolicy"
+          },
+          "minItems": 0
+        },
+        "source_locations": {
+          "type": "array",
+          "items": {
+            "$ref": "core.schema.json#/$defs/SourceLocator"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "kind",
+        "result_slot",
+        "period",
+        "effective_on",
+        "input",
+        "source_results",
+        "adopted_quantities",
+        "policies",
+        "source_locations"
+      ]
+    },
     "BasisOperationsDeposit": {
       "type": "object",
       "additionalProperties": false,
@@ -20302,6 +20597,9 @@
         },
         {
           "$ref": "#/$defs/BasisOperationsPassThroughReturn"
+        },
+        {
+          "$ref": "#/$defs/BasisOperationsReceivableReserveExpense"
         },
         {
           "$ref": "#/$defs/BasisOperationsDeposit"
@@ -23987,6 +24285,7 @@
         "operations.overpayment",
         "operations.pass_through",
         "operations.pass_through_return",
+        "operations.receivable_reserve_expense",
         "operations.reimbursement",
         "operations.sale_return",
         "operations.service_sale",

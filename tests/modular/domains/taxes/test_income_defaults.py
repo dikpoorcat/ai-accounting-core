@@ -10,10 +10,12 @@ from ai_accounting_modular.contracts.public import ContractError
 from ai_accounting_modular.domains.taxes.public import create_taxes
 
 from ._fixtures import (
+    CUSTOMER,
     LOCATION,
     Context,
     actual_vat,
     assessment,
+    fact,
     income_actual,
     income_inputs,
     policy,
@@ -21,7 +23,7 @@ from ._fixtures import (
     uid,
 )
 from .test_application import assembled as assembled
-from .test_application import get, main, replace, request
+from .test_application import get, main, replace, request, tax_cash
 
 
 def default_inputs():
@@ -172,6 +174,77 @@ def test_default_zero_is_formal_and_upstream_profit_recalculates_without_rewriti
     assert values["cumulative_tax_fen"] == "50000"
     assert get(app, company, current["business_id"])["fact"] == current
     assert get(app, company, basis["business_id"])["fact"] == basis
+
+
+def test_reserve_receipt_expense_updates_the_same_quarter_profit_used_by_income_tax(assembled):
+    app, company, storage, ledger = assembled
+    assessment_fact, basis, params = income_inputs()
+    earned = sale("reserve-profit", "2060000")
+    beneficiary = uid("reserve-beneficiary")
+    advance = fact(
+        "reserve-advance",
+        "operations.pass_through",
+        {"payer_id": CUSTOMER, "beneficiary_id": beneficiary, "amount_fen": "10000"},
+    )
+    initial = request(
+        company,
+        assessment_fact,
+        basis,
+        params,
+        policy(),
+        earned,
+        advance,
+        tax_cash("reserve-sales-receipt", "2026-01-05", "inflow", [(earned, "primary", "2060000")]),
+        tax_cash("reserve-remittance", "2026-01-10", "outflow", [(advance, "remittance", "10000")]),
+    )
+    initial["objects"].append(
+        {
+            "object_id": beneficiary,
+            "kind": "organization",
+            "name": "合成原转付机构",
+            "expected_seq": 0,
+            "data": {},
+        }
+    )
+    result = app.accounting_apply(initial)
+    assert result["completion"] == "complete", result
+    assert main(app, company, assessment_fact)["target"]["values"]["cumulative_tax_fen"] == "100000"
+
+    receipt = fact(
+        "reserve-expense-for-quarter",
+        "operations.receivable_reserve_expense",
+        {
+            "source": {"business_id": advance["business_id"], "slot": "collection"},
+            "payer_id": CUSTOMER,
+            "amount_fen": "7500",
+            "reserve_channel_name": "合成自有备用金",
+            "receipt_source": {**LOCATION, "location": "2月1日合成备用金收回并列支"},
+        },
+        "2026-02",
+        effective_on="2026-02-01",
+    )
+    result = app.accounting_apply(request(company, receipt))
+    assert result["completion"] == "complete", result
+    assumed = main(app, company, assessment_fact)
+    assert assumed["target"]["values"]["cumulative_tax_fen"] == "99625"
+    assert assumed["target"]["values"]["profit_before_tax_fen"] == "1992500"
+    assert any(
+        entry["business_id"] == receipt["business_id"]
+        for entry in assumed["basis"]["source_results"]
+    )
+
+    with storage.read_unit(company) as read:
+        report = ledger.financial_snapshot(
+            {
+                "company_id": company,
+                "period_from": "2026-01",
+                "period_to": "2026-03",
+                "view": "current",
+            },
+            read,
+        )
+    assert report["profit_statement"]["14"]["current"]["amount_fen"] == "7500"
+    assert report["pre_tax"]["profit_before_tax"]["amount_fen"] == "1992500"
 
 
 def test_default_quarters_allow_reverse_registration_and_keep_one_cumulative_node(assembled):

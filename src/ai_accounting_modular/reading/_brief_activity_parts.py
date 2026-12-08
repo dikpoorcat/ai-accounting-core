@@ -122,7 +122,7 @@ def business_parties(content, cache):
                 and "party_id" in item
             }
             return tuple(sorted(parties))
-        case "operations.reimbursement":
+        case "operations.reimbursement" | "operations.receivable_reserve_expense":
             return (data["payer_id"],)
         case "operations.pass_through":
             return tuple(dict.fromkeys((data["payer_id"], data["beneficiary_id"])))
@@ -367,12 +367,17 @@ def parts(content, cache):
         business_label(content),
     )
     phase, amount_label = "recognition", value.label
+    allocations, subjects = (), ()
     if kind == "money.movement":
         phase = data["direction"]
         amount_label = "实际付款" if phase == "outflow" else "实际收款"
         label = settlement_label(content, (), phase)
     elif kind == "money.transfer":
         phase = "internal_transfer"
+    elif kind == "operations.receivable_reserve_expense":
+        _, adopted = allocation_source(content, data, cache)
+        allocations = (adopted,)
+        subjects = (DescriptionSubject(content, label),)
     return [
         Part(
             label,
@@ -381,7 +386,12 @@ def parts(content, cache):
             parties,
             phase,
             False,
-            base_scope(content, direction=phase if phase in {"inflow", "outflow"} else None),
+            base_scope(
+                content,
+                direction=phase if phase in {"inflow", "outflow"} else None,
+                allocations=allocations,
+            ),
+            subjects=subjects,
         )
     ]
 

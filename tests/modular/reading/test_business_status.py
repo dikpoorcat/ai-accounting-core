@@ -103,6 +103,132 @@ def test_direct_business_needs_no_monthly_models_and_keeps_historical_and_curren
         assert read.repository("reading").scopes() == ()
 
 
+def reserve_expense(case):
+    case.seed(expense=False)
+    bank, beneficiary = bank_object(), str(uuid4())
+    original = {
+        "business_id": str(uuid4()),
+        "kind": "operations.pass_through",
+        "period": "2026-01",
+        "evidence_ids": [case.source_id],
+        "data": {"payer_id": case.party, "beneficiary_id": beneficiary, "amount_fen": "3599"},
+    }
+    paid = payment(case, original["business_id"], bank["object_id"], "3599")
+    paid["data"]["allocations"][0]["source"]["slot"] = "remittance"
+    apply(
+        case,
+        original,
+        paid,
+        objects=[
+            bank,
+            {
+                "object_id": beneficiary,
+                "kind": "organization",
+                "name": "合成收款机构",
+                "expected_seq": 0,
+                "data": {},
+            },
+        ],
+    )
+    receipt = source("reserve receipt", "2月8日实收35.99元至自有备用金并当日列支，未留余额。")
+    receipt["archive_month"] = "2026-02"
+    expense = {
+        "business_id": str(uuid4()),
+        "kind": "operations.receivable_reserve_expense",
+        "period": "2026-02",
+        "effective_on": "2026-02-08",
+        "evidence_ids": [receipt["source_id"]],
+        "data": {
+            "source": {"business_id": original["business_id"], "slot": "collection"},
+            "payer_id": case.party,
+            "amount_fen": "3599",
+            "reserve_channel_name": "自有备用金",
+            "receipt_source": {"source_id": receipt["source_id"]},
+        },
+    }
+    apply(case, expense, sources=[receipt])
+    return original, expense
+
+
+def test_received_reserve_expense_is_visible_from_collection_activity_and_voucher(
+    case, monkeypatch
+):
+    original, expense = reserve_expense(case)
+    data = progress(case, original["business_id"])["data"]
+    assert {item["mode"] for item in data["collections"]["settlement_events"]["items"]} == {
+        "payment",
+        "receivable_reserve_expense",
+    }
+    due = next(
+        item
+        for item in data["current_followups"]["settlements"]["obligations"]
+        if item["direction"] == "receivable"
+    )
+    assert (due["paid_fen"], due["other_settled_fen"], due["remaining_fen"]) == ("0", "3599", "0")
+
+    month = expense["period"]
+    calls, get_sources = [], case.kernel.ledger.get_adopted_sources
+
+    def track_sources(sources, read):
+        calls.append(tuple(ref["business_id"] for ref in sources))
+        return get_sources(sources, read)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(case.kernel.ledger, "get_adopted_sources", track_sources)
+        capture(case, month)
+    assert calls == [(original["business_id"],)]
+    entry = next(item for item in activity(case, month)["items"] if item["kind"] == expense["kind"])
+    assert (entry["title"], entry["amount_fen"], entry["group"]) == (
+        "收回应收并列备用金费用",
+        "3599",
+        "business",
+    )
+    member = group(case, entry["key"], month)["members"]["items"][0]
+    voucher = next(
+        item
+        for item in vouchers(case, month)["items"]
+        if item["subject_id"] == expense["business_id"]
+    )
+    assert voucher["has_business_progress"]
+    token = voucher["voucher_version_id"]
+    for detail in (
+        {},
+        {"detail_scope_key": member["detail_scope_key"], "voucher_version_id": token},
+        {"detail_scope_key": "voucher:" + token, "voucher_version_id": token},
+    ):
+        shown = progress(case, expense["business_id"], month, **detail)["data"]
+        assert [item["key"] for item in shown["settlements"]["obligations"]] == [
+            original["business_id"] + ":collection"
+        ]
+        events = shown["collections"]["settlement_events"]["items"]
+        assert len(events) == 1
+        assert (events[0]["mode"], events[0]["signed_amount_fen"], events[0]["actual_on"]) == (
+            "receivable_reserve_expense",
+            "3599",
+            "2026-02-08",
+        )
+        assert events[0]["funds_account_id"] is None
+
+    for subject in (
+        {"type": "obligation", **expense["data"]["source"]},
+        {"type": "business", "business_id": expense["business_id"]},
+    ):
+        review = case.app.accounting_review(
+            {
+                "company_id": case.company,
+                "action": "inspect",
+                "cutoff_period": month,
+                "collection": "settlements",
+                "subject": subject,
+            }
+        )
+        (event,) = review["items"]
+        assert event["origin"]["business_id"] == expense["business_id"]
+        assert event["use"]["value"]["method"] == "offset"
+        assert event["consumer_kind"] == expense["kind"]
+        assert event["movement"] is None
+
+
 def test_complete_21_payments_precede_20_item_page_and_unrelated_business_does_not_invalidate(case):
     expense = case.seed()
     bank = bank_object()

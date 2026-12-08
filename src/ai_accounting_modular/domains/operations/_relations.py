@@ -7,6 +7,7 @@ _USE_COMPONENTS = {
     "operations.reimbursement": "transfer",
     "operations.overpayment": "reclassify_excess",
     "operations.pass_through_return": "transfer",
+    "operations.receivable_reserve_expense": "offset",
     "operations.advance_fulfillment": "offset",
     "operations.advance_refund": "transfer",
 }
@@ -30,6 +31,8 @@ def references(fact, context):
         return [data["source"]]
     if kind == "operations.pass_through_return":
         return [{"business_id": data["pass_through_id"], "slot": "main"}]
+    if kind == "operations.receivable_reserve_expense":
+        return [{"business_id": data["source"]["business_id"], "slot": "main"}]
     if kind == "operations.reimbursement":
         return [x["source"] for x in data.get("allocations", data.get("sources", ()))]
     if "vat" in data:
@@ -50,6 +53,8 @@ def resource_uses(fact):
         refs = [data["source"]]
     elif kind == "operations.pass_through_return":
         refs = [{"business_id": data["pass_through_id"], "slot": "remittance"}]
+    elif kind == "operations.receivable_reserve_expense":
+        refs = [data["source"]]
     elif kind in {"operations.advance_fulfillment", "operations.advance_refund"}:
         refs = [{"business_id": data["advance_id"], "slot": "advance"}]
     else:
@@ -68,9 +73,11 @@ def resource_uses(fact):
             "period_from": fact["period"],
             "period_to": fact["period"],
         }
-        actual = kind in {"operations.overpayment", "operations.pass_through_return"} or (
-            kind == "operations.reimbursement" and data["type"] == "personal_payment"
-        )
+        actual = kind in {
+            "operations.overpayment",
+            "operations.pass_through_return",
+            "operations.receivable_reserve_expense",
+        } or (kind == "operations.reimbursement" and data["type"] == "personal_payment")
         if actual and "effective_on" in fact:
             edge["effective_on"] = fact["effective_on"]
         result.append(edge)
@@ -84,9 +91,10 @@ def reference_edge(fact, ref):
         and fact["data"]["side"] == "customer"
         and (point is None or point["type"] == "owner_recognition_default")
     )
-    money_sensitive = fact["kind"] in {
+    settlement = fact["kind"] in {
         "operations.pass_through_return",
         "operations.overpayment",
+        "operations.receivable_reserve_expense",
     }
     return {
         "consumer_business_id": fact["business_id"],
@@ -95,11 +103,7 @@ def reference_edge(fact, ref):
         "producer_id": ref["business_id"],
         "producer_public_slot": "main",
         "read_mode": "fact" if policy_only else "result",
-        "relation_kind": "settlement"
-        if money_sensitive
-        else "policy"
-        if policy_only
-        else "calculation",
+        "relation_kind": "settlement" if settlement else "policy" if policy_only else "calculation",
     }
 
 

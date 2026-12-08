@@ -110,11 +110,6 @@ class Contents:
     def get(self, ref):
         return self.saved[ref["result_id"], ref["generation"]]
 
-    def sources(self, contents):
-        self.load_sources(
-            source for content in contents for source in content.basis["source_results"]
-        )
-
     def load_sources(self, sources):
         requested = {}
         for source in sources:

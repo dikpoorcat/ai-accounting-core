@@ -141,6 +141,7 @@ def test_partial_and_combined_payments_keep_allocation_separate_from_whole_cash(
         "20000",
         "30000",
     ]
+    assert {item["consumer_kind"] for item in events["items"]} == {"money.movement"}
     funds = inspect(case, original["business_id"], "movements", expected_version=version)
     assert {item["reference"]["business_id"] for item in funds["items"]} == {
         first["business_id"],
@@ -365,6 +366,7 @@ def test_transfer_reports_non_cash_use_and_actual_target_reference(case):
     assert len(events["items"]) == 1
     event = events["items"][0]
     assert event["use"]["kind"] == "reclassification" and event["movement"] is None
+    assert event["consumer_kind"] == "operations.reimbursement"
     assert event["use"]["value"]["mode"] == "transfer"
     assert event["use"]["value"]["target"] == {
         "business_id": transferred["business_id"],

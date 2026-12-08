@@ -438,6 +438,43 @@
       }
     },
     {
+      "case_id": "B09R",
+      "kind": "operations.receivable_reserve_expense",
+      "given": [
+        "B09的转付义务已用公司银行账户在1月实际付清50000，应收未结",
+        "2月3日原付款人归还20000，直接进公司自有未纳入余额管理的备用金，当天实际列支"
+      ],
+      "when": {
+        "business_id": "5c71d580-476b-45ef-987b-48335e622462",
+        "kind": "operations.receivable_reserve_expense",
+        "period": "2026-02",
+        "effective_on": "2026-02-03",
+        "evidence_ids": [
+          "2360e900-7486-5cfb-a572-6b95424e1c07"
+        ],
+        "data": {
+          "source": {
+            "business_id": "15b8b168-654d-5a03-9bf0-b6b1d1d98613",
+            "slot": "collection"
+          },
+          "payer_id": "ff73a247-37ef-5305-a188-dbd861ae9267",
+          "amount_fen": "20000",
+          "reserve_channel_name": "合成备用金",
+          "receipt_source": {
+            "source_id": "2360e900-7486-5cfb-a572-6b95424e1c07",
+            "location": "实收及列支第1项"
+          }
+        }
+      },
+      "then": {
+        "schema": "valid",
+        "obligation_slots": [],
+        "profit_effect_fen": "-20000",
+        "actual_money_fen": "0",
+        "remaining_collection_fen": "30000"
+      }
+    },
+    {
       "case_id": "B10",
       "kind": "operations.pass_through_return",
       "given": [

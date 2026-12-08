@@ -17,6 +17,7 @@ from ._types import ObligationDirectoryItem, ObligationDirectorySource, Settleme
 class ReviewSourceMetadata:
     reference: ResultRef
     source: ResultSourceRef
+    business_kind: str
     source_locations: tuple[SourceLocation, ...]
 
 

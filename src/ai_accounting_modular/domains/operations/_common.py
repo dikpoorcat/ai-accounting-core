@@ -125,19 +125,20 @@ def obligation(
     plan["obligations"].append(value)
 
 
-def base_plan(fact, context, values, *, adopt_effective_on=False):
+def base_plan(fact, context, values, *, adopt_effective_on=False, source_locations=()):
     kind = fact["kind"]
     accounting_input = deepcopy(fact["data"])
     if "vat" in accounting_input:
         accounting_input["vat"] = resolve_vat_choices(accounting_input["vat"])
     tax_point = accounting_input.get("tax_point", {})
     tax_source = tax_point.pop("source", None)
+    locations = (*source_locations, tax_source) if tax_source is not None else source_locations
     source_ids = list(fact["evidence_ids"])
-    if tax_source is not None and tax_source["source_id"] not in source_ids:
-        source_ids.append(tax_source["source_id"])
-    sources = context.resolve_sources(source_ids)
-    if tax_source is not None and tax_source not in sources:
-        sources.append(tax_source)
+    source_ids.extend(location["source_id"] for location in locations)
+    sources = context.resolve_sources(list(dict.fromkeys(source_ids)))
+    for location in locations:
+        if location not in sources:
+            sources.append(deepcopy(location))
     basis = {
         "kind": kind,
         "result_slot": "main",

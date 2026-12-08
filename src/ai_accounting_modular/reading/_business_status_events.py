@@ -64,6 +64,12 @@ def capture(reader, selected, settlements, view, read, *, descriptions=None):
             raise ContractError("storage_corrupt", "实际清偿事件的业务采用身份不唯一。")
         body, meaning = settlements.meanings[adopted[0]["result_id"], key(source)]
         component = use.component
+        mode = {"money": "payment", "agency": "accepted"}.get(component, component)
+        if (
+            component == "offset"
+            and consumer.target["kind"] == "operations.receivable_reserve_expense"
+        ):
+            mode = "receivable_reserve_expense"
         negative = component == "reclassify_excess"
         period = use.value.get("period", consumer.reference["business_period"])
         identifier = use.value.get("settlement_id", use.value.get("relation_id"))
@@ -73,9 +79,7 @@ def capture(reader, selected, settlements, view, read, *, descriptions=None):
             "id": identifier + ":" + source["business_id"] + ":" + source["slot"],
             "posting_period": period,
             "actual_on": use.value.get("actual_on"),
-            "mode": {"money": "payment", "agency": "accepted", "offset": "offset"}.get(
-                component, component
-            ),
+            "mode": mode,
             "direction": -1 if negative else 1,
             "signed_amount_fen": format_fen((-1 if negative else 1) * int(use.value["amount_fen"])),
             "party": "",

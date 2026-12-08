@@ -38,6 +38,7 @@ EVENT_KINDS = frozenset(
         "operations.deposit",
         "operations.reimbursement",
         "operations.overpayment",
+        "operations.receivable_reserve_expense",
         "people.remuneration",
         "people.remuneration_tax",
         "assets.project_cost",
@@ -97,6 +98,8 @@ def amount(content, *, journal_key=None, component=None):
             value, label = values["vat_fen"], "转入应交增值税金额"
         case "operations.pass_through" | "operations.reimbursement" | "operations.overpayment":
             value, label = values["amount_fen"], "业务金额"
+        case "operations.receivable_reserve_expense":
+            value, label = values["amount_fen"], "费用金额"
         case "assets.project_cost" | "assets.project_release":
             value, label = values["amount_fen"], "成本金额"
         case "assets.acquisition":
